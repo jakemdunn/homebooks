@@ -61,6 +61,7 @@ export const usePeekedIds = () => {
   useEffect(() => {
     // Catch a Peek that landed between the first render and subscribing.
     let shown = store.getState().peekedIds;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs from the store on subscribe (see above).
     setPeekedIds(shown);
     // Most store changes are Drop Destination moves: skip those.
     return store.subscribe(() => {

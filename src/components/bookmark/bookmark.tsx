@@ -2,9 +2,9 @@ import {
   FC,
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
-  useState,
   type RefObject,
 } from "react";
 import browser from "webextension-polyfill";
@@ -19,24 +19,39 @@ import { bookmarkEditInputStyle, bookmarkEditRowStyle } from "./bookmark.css";
 import { bookmarksStyle } from "./bookmarks.css";
 import { BookmarkFolderEmptyState } from "./bookmarkFolderEmpty";
 import { SiteIcon } from "../siteIcon/siteIcon";
+import { useResettableState } from "../../util/useResettableState";
 
 function useDismissOnOutsideClick(
   ref: RefObject<HTMLElement | null>,
   active: boolean,
-  procDismiss: () => void,
+  onDismiss: () => void,
 ) {
+  // Reads the latest fields without re-adding the listener on each keystroke.
+  const dismiss = useEffectEvent(onDismiss);
   useEffect(() => {
     if (!active) return;
     const listener = (e: PointerEvent) => {
       if (ref.current?.contains(e.target as Node)) return;
       e.preventDefault();
       e.stopPropagation();
-      procDismiss();
+      dismiss();
     };
     document.addEventListener("pointerdown", listener, true);
     return () => document.removeEventListener("pointerdown", listener, true);
-  }, [active, procDismiss, ref]);
+  }, [active, ref]);
 }
+
+/**
+ * A field being edited: starts at the saved value, and resets to it whenever
+ * the saved value changes, such as when the Bookmark is changed elsewhere.
+ */
+const useDraft = (saved: string) => useResettableState(saved, saved);
+
+/** `text` trimmed, if it's a valid URL. */
+const validUrl = (text: string) => {
+  const trimmed = text.trim();
+  return URL.canParse(trimmed) ? trimmed : undefined;
+};
 
 const BookmarkFolderEditing: FC<{
   node: browser.Bookmarks.BookmarkTreeNode;
@@ -49,24 +64,18 @@ const BookmarkFolderEditing: FC<{
     () => node.children?.filter((childNode) => childNode.url).length ?? 0,
     [node.children],
   );
-  const [title, setTitle] = useState(node.title);
-  const titleRef = useRef(title);
-  titleRef.current = title;
-
-  useEffect(() => {
-    setTitle(node.title);
-  }, [node.id, node.title]);
+  const [title, setTitle] = useDraft(node.title);
 
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const saveTitle = useCallback(() => {
-    void browser.bookmarks.update(node.id, { title: titleRef.current.trim() });
-  }, [node.id]);
+    void browser.bookmarks.update(node.id, { title: title.trim() });
+  }, [node.id, title]);
 
   const dismiss = useCallback(() => {
-    void browser.bookmarks.update(node.id, { title: titleRef.current.trim() });
+    saveTitle();
     setCurrentEdit(undefined);
-  }, [node.id, setCurrentEdit]);
+  }, [saveTitle, setCurrentEdit]);
 
   useDismissOnOutsideClick(wrapRef, true, dismiss);
 
@@ -109,45 +118,29 @@ const BookmarkItemEditing: FC<{
   onDragStart: (e: React.DragEvent<HTMLElement>) => void;
 }> = ({ node, onDragStart }) => {
   const { setCurrentEdit } = useBookmarkContext();
-  const [title, setTitle] = useState(node.title);
-  const [urlStr, setUrlStr] = useState(node.url ?? "");
-  const titleRef = useRef(title);
-  const urlRef = useRef(urlStr);
-  titleRef.current = title;
-  urlRef.current = urlStr;
-
-  useEffect(() => {
-    setTitle(node.title);
-    setUrlStr(node.url ?? "");
-  }, [node.id, node.title, node.url]);
+  const [title, setTitle] = useDraft(node.title);
+  const [url, setUrl] = useDraft(node.url ?? "");
 
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const saveTitleField = useCallback(() => {
-    void browser.bookmarks.update(node.id, { title: titleRef.current.trim() });
-  }, [node.id]);
+  const saveTitle = useCallback(() => {
+    void browser.bookmarks.update(node.id, { title: title.trim() });
+  }, [node.id, title]);
 
-  const saveUrlField = useCallback(() => {
-    const u = urlRef.current.trim();
-    try {
-      new URL(u);
-      void browser.bookmarks.update(node.id, { url: u });
-    } catch {
-      /* keep previous URL in storage */
-    }
-  }, [node.id]);
+  // An invalid URL keeps the saved one.
+  const saveUrl = useCallback(() => {
+    const valid = validUrl(url);
+    if (valid) void browser.bookmarks.update(node.id, { url: valid });
+  }, [node.id, url]);
 
   const dismiss = useCallback(() => {
-    const t = titleRef.current.trim();
-    const u = urlRef.current.trim();
-    try {
-      new URL(u);
-      void browser.bookmarks.update(node.id, { title: t, url: u });
-    } catch {
-      void browser.bookmarks.update(node.id, { title: t });
-    }
+    const valid = validUrl(url);
+    void browser.bookmarks.update(
+      node.id,
+      valid ? { title: title.trim(), url: valid } : { title: title.trim() },
+    );
     setCurrentEdit(undefined);
-  }, [node.id, setCurrentEdit]);
+  }, [node.id, setCurrentEdit, title, url]);
 
   useDismissOnOutsideClick(wrapRef, true, dismiss);
 
@@ -168,16 +161,16 @@ const BookmarkItemEditing: FC<{
           style={{ flex: 1 }}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          onBlur={saveTitleField}
+          onBlur={saveTitle}
           autoFocus
           aria-label="Bookmark title"
         />
       </div>
       <input
         className={bookmarkEditInputStyle}
-        value={urlStr}
-        onChange={(e) => setUrlStr(e.target.value)}
-        onBlur={saveUrlField}
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        onBlur={saveUrl}
         aria-label="Bookmark URL"
       />
     </div>

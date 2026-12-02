@@ -18,10 +18,6 @@ export default tseslint.config(
     },
     rules: {
       ...hooksPlugin.configs.recommended.rules,
-      // Off until existing code is fixed or found to be a false positive;
-      // see #57.
-      "react-hooks/refs": "off",
-      "react-hooks/set-state-in-effect": "off",
     },
   }
 );

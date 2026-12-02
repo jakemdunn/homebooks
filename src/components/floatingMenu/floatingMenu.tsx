@@ -50,6 +50,11 @@ function useStableReference(reference: ReferenceType): ReferenceType {
 
   return useMemo<ReferenceType>(() => {
     const wrapped: VirtualElement = {
+      get contextElement() {
+        return reference instanceof Element
+          ? reference
+          : reference.contextElement;
+      },
       getBoundingClientRect() {
         if (isReferenceConnected(reference)) {
           const rect = copyRect(reference.getBoundingClientRect());
@@ -77,15 +82,6 @@ function useStableReference(reference: ReferenceType): ReferenceType {
       },
     };
 
-    Object.defineProperty(wrapped, "contextElement", {
-      configurable: true,
-      get() {
-        return reference instanceof Element
-          ? reference
-          : reference.contextElement;
-      },
-    });
-
     return wrapped;
   }, [reference]);
 }
@@ -107,7 +103,12 @@ export const FloatingMenu: FC<PropsWithChildren<FloatingMenuProps>> = ({
   const stableReference = useStableReference(reference);
   const [open, onOpenChange] = useState(true);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const { refs, floatingStyles, context, placement } = useFloating({
+  const {
+    refs: { setReference, setFloating },
+    floatingStyles,
+    context,
+    placement,
+  } = useFloating({
     open,
     onOpenChange,
     whileElementsMounted: autoUpdate,
@@ -175,7 +176,7 @@ export const FloatingMenu: FC<PropsWithChildren<FloatingMenuProps>> = ({
       open,
       isMounted,
       placement,
-      setReference: refs.setReference,
+      setReference,
       getReferenceProps,
     }),
     [
@@ -186,7 +187,7 @@ export const FloatingMenu: FC<PropsWithChildren<FloatingMenuProps>> = ({
       isMounted,
       open,
       placement,
-      refs.setReference,
+      setReference,
     ],
   );
   useEffect(() => {
@@ -202,8 +203,8 @@ export const FloatingMenu: FC<PropsWithChildren<FloatingMenuProps>> = ({
   );
 
   useEffect(() => {
-    refs.setReference(stableReference);
-  }, [refs, stableReference]);
+    setReference(stableReference);
+  }, [setReference, stableReference]);
 
   useEffect(() => {
     if (!isMounted) {
@@ -217,7 +218,7 @@ export const FloatingMenu: FC<PropsWithChildren<FloatingMenuProps>> = ({
         <FloatingPortal>
           <FloatingList elementsRef={listRef} labelsRef={labelsRef}>
             <div
-              ref={refs.setFloating}
+              ref={setFloating}
               className={menuClassNames}
               style={{ ...floatingStyles, ...styles }}
               {...getFloatingProps()}

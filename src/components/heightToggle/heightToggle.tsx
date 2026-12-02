@@ -1,8 +1,9 @@
-import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { FC, useCallback } from "react";
 import { useResizeDetector } from "react-resize-detector";
 import { contentStyle, wrapperStyle } from "./heightToggle.css";
 import { useConditionalClassNames } from "../../util/useConditionalClassNames";
 import { HEIGHT_ONLY_ONCE_PER_FRAME } from "../../util/resizeDetection";
+import { useResettableState } from "../../util/useResettableState";
 
 export const HeightToggle: FC<
   { hidden: boolean } & React.DetailedHTMLProps<
@@ -11,7 +12,9 @@ export const HeightToggle: FC<
   >
 > = ({ hidden, ...props }) => {
   const { height, ref } = useResizeDetector(HEIGHT_ONLY_ONCE_PER_FRAME);
-  const [transitioning, setTransitioning] = useState(false);
+  // Animates height only while toggling, not when the content resizes. Set
+  // in the same render as the new height, so the transition applies to it.
+  const [transitioning, setTransitioning] = useResettableState(true, hidden);
   const wrapperClassNames = useConditionalClassNames(
     {
       hidden,
@@ -21,16 +24,10 @@ export const HeightToggle: FC<
   );
   const onTransitionEnd = useCallback(() => {
     setTransitioning(false);
-  }, []);
+  }, [setTransitioning]);
 
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    wrapperRef.current?.classList.add("transitioning");
-    setTransitioning(true);
-  }, [hidden]);
   return (
     <div
-      ref={wrapperRef}
       onTransitionEnd={onTransitionEnd}
       style={{ height: hidden ? 0 : height }}
       inert={hidden}

@@ -190,6 +190,72 @@ test.describe("editing on the tile", () => {
       .toBe("https://moved.example/");
   });
 
+  test("the fields show a change made elsewhere while editing", async ({
+    openHomebooks,
+    serviceWorker,
+  }) => {
+    const homebooks = await openHomebooks(bookmarks("B1"));
+    await homebooks.chooseItemMenuAction("B1", "Edit Bookmark...");
+
+    await serviceWorker.evaluate(
+      (id) =>
+        chrome.bookmarks.update(id, {
+          title: "Renamed elsewhere",
+          url: "https://elsewhere.example/",
+        }),
+      homebooks.ids.B1,
+    );
+
+    const page = homebooks.page;
+    await expect(
+      page.getByRole("textbox", { name: "Bookmark title" }),
+    ).toHaveValue("Renamed elsewhere");
+    await expect(
+      page.getByRole("textbox", { name: "Bookmark URL" }),
+    ).toHaveValue("https://elsewhere.example/");
+  });
+
+  test("a URL changed elsewhere keeps the title being typed", async ({
+    openHomebooks,
+    serviceWorker,
+  }) => {
+    const homebooks = await openHomebooks(bookmarks("B1"));
+    await homebooks.chooseItemMenuAction("B1", "Edit Bookmark...");
+    const page = homebooks.page;
+    const title = page.getByRole("textbox", { name: "Bookmark title" });
+    await title.fill("Typed");
+
+    await serviceWorker.evaluate(
+      (id) =>
+        chrome.bookmarks.update(id, { url: "https://elsewhere.example/" }),
+      homebooks.ids.B1,
+    );
+
+    await expect(
+      page.getByRole("textbox", { name: "Bookmark URL" }),
+    ).toHaveValue("https://elsewhere.example/");
+    await expect(title).toHaveValue("Typed");
+  });
+
+  test("a Folder's title field shows a rename made elsewhere", async ({
+    openHomebooks,
+    serviceWorker,
+  }) => {
+    const homebooks = await openHomebooks([
+      { title: "Folder A", children: [] },
+    ]);
+    await homebooks.chooseItemMenuAction("Folder A", "Edit Folder");
+
+    await serviceWorker.evaluate(
+      (id) => chrome.bookmarks.update(id, { title: "Renamed elsewhere" }),
+      homebooks.ids["Folder A"],
+    );
+
+    await expect(
+      homebooks.page.getByRole("textbox", { name: "Folder title" }),
+    ).toHaveValue("Renamed elsewhere");
+  });
+
   test("a Folder's title saves when the field loses focus", async ({
     openHomebooks,
   }) => {

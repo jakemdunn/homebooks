@@ -92,16 +92,20 @@ export const BookmarkProvider: FC<PropsWithChildren> = (props) => {
     [bookmarks],
   );
 
-  const [searchPeekedIds, setSearchPeekedIds] = useState<
+  const [searchExpandedIds, setSearchExpandedIds] = useState<
     string[] | undefined
   >();
+  // Deliberately an effect: opening the search's Folders during the deferred
+  // search render instead drops keystrokes typed meanwhile (#57; the
+  // Homepage "Searching" story catches it).
   useEffect(() => {
     if (!searchQuery.trim().length) {
-      setSearchPeekedIds(undefined);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- render-time set drops keystrokes (see above).
+      setSearchExpandedIds(undefined);
       return;
     }
 
-    setSearchPeekedIds([...searchFolderIdsToExpand]);
+    setSearchExpandedIds([...searchFolderIdsToExpand]);
   }, [searchQuery, searchFolderIdsToExpand]);
 
   const hasLiveBookmarks = useRef(false);
@@ -160,12 +164,12 @@ export const BookmarkProvider: FC<PropsWithChildren> = (props) => {
     return findNodeById(bookmarks, editFocusId);
   }, [bookmarks, editFocusId]);
 
-  const expandedSource = searchPeekedIds ?? expandedIds;
+  const expandedSource = searchExpandedIds ?? expandedIds;
   const updateExpanded = useCallback(
     (updated: string[]) => {
       startRegionTransition(["bookmarks"], () => {
         if (searchActive) {
-          setSearchPeekedIds(updated);
+          setSearchExpandedIds(updated);
         } else {
           setExpanded(updated);
         }
