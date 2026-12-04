@@ -182,9 +182,7 @@ export const BookmarkProvider: FC<PropsWithChildren> = (props) => {
     () => [
       ...new Set<string>([
         ...expandedSource,
-        ...Array.from(peekedIds).map(
-          (peekedId) => parseDragId(peekedId)[1],
-        ),
+        ...Array.from(peekedIds).map((peekedId) => parseDragId(peekedId)[1]),
       ]).values(),
     ],
     [peekedIds, expandedSource],

@@ -13,6 +13,6 @@ export interface FloatingMenuContextState {
   getReferenceProps: ReturnType<typeof useInteractions>["getReferenceProps"];
 }
 export const FloatingMenuContext = createContext<FloatingMenuContextState>(
-  {} as FloatingMenuContextState
+  {} as FloatingMenuContextState,
 );
 export const useFloatingMenuContext = () => useContext(FloatingMenuContext);

@@ -40,7 +40,7 @@ const bookmarkAction =
   };
 
 export const writeBookmarkToClipboard = async (
-  bookmark: browser.Bookmarks.BookmarkTreeNode
+  bookmark: browser.Bookmarks.BookmarkTreeNode,
 ) => {
   const anchorHtml = `<A HREF="${bookmark.url}">${bookmark.title}</A>`;
   const clipboardItem = new ClipboardItem({

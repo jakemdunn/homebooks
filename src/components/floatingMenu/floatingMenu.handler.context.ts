@@ -30,6 +30,6 @@ export type FloatingMenusAction =
       state: FloatingMenuContextState;
     };
 export const FloatingMenusContext = createContext<FloatingMenusContextState>(
-  {} as FloatingMenusContextState
+  {} as FloatingMenusContextState,
 );
 export const useFloatingMenusContext = () => useContext(FloatingMenusContext);

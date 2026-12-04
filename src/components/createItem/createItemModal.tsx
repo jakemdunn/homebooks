@@ -24,9 +24,7 @@ export const CreateItemModal: FC = () => {
     parentId: createModal.defaults.parentId ?? "",
     title: createModal.defaults.title ?? "",
     url:
-      createModal.kind === "bookmark"
-        ? (createModal.defaults.url ?? "")
-        : "",
+      createModal.kind === "bookmark" ? (createModal.defaults.url ?? "") : "",
   };
 
   return (

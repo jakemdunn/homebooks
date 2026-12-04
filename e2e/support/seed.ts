@@ -2,8 +2,7 @@ import type { Worker } from "@playwright/test";
 
 /** A node to create under the Root Folder: a Folder when `children` is set. */
 export type SeedNode =
-  | { title: string; url: string }
-  | { title: string; children: SeedNode[] };
+  { title: string; url: string } | { title: string; children: SeedNode[] };
 
 /** The bookmark tree as titles: a Folder is `{ [title]: children }`. */
 export type TitleTree = (string | { [folder: string]: TitleTree })[];

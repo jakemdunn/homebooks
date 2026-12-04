@@ -27,6 +27,5 @@ export interface SeparatorMenuItem {
 }
 
 export type MenuItem<T extends MenuIds = MenuIds> =
-  | NormalMenuItem<T>
-  | SeparatorMenuItem;
+  NormalMenuItem<T> | SeparatorMenuItem;
 export type MenuItems<T extends MenuIds = MenuIds> = MenuItem<T>[];

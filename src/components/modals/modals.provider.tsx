@@ -1,10 +1,4 @@
-import {
-  FC,
-  PropsWithChildren,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import { FC, PropsWithChildren, useCallback, useMemo, useState } from "react";
 import {
   CreateModalDefaults,
   CreateModalState,

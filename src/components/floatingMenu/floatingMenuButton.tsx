@@ -21,7 +21,7 @@ export const FloatingMenuButton: FC<
     getReferenceProps,
   } = useMemo<Partial<FloatingMenuContextState>>(
     () => menus[dragId]?.state ?? {},
-    [dragId, menus]
+    [dragId, menus],
   );
   const buttonStyles = useConditionalClassNames(
     {
@@ -30,7 +30,7 @@ export const FloatingMenuButton: FC<
     },
     buttonStyle,
     placement,
-    className
+    className,
   );
 
   return (

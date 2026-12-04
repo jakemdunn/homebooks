@@ -45,7 +45,7 @@ export const FloatingMenuHandler: FC<
   }, {});
   const targets = useMemo(
     () => Object.entries(menus) as [DragId, FloatingMenusContextItem][],
-    [menus]
+    [menus],
   );
   const [settings] = useSettingsStorage();
   const onContextMenu = useCallback<React.MouseEventHandler<HTMLElement>>(
@@ -94,7 +94,7 @@ export const FloatingMenuHandler: FC<
         },
       });
     },
-    [settings?.contextMenus]
+    [settings?.contextMenus],
   );
 
   const floatingMenusContext = useMemo<FloatingMenusContextState>(
@@ -102,16 +102,12 @@ export const FloatingMenuHandler: FC<
       menus,
       dispatch,
     }),
-    [menus]
+    [menus],
   );
 
   return (
     <FloatingMenusContext value={floatingMenusContext}>
-      <main
-        {...props}
-        {...dragSurfaceHandlers}
-        onContextMenu={onContextMenu}
-      >
+      <main {...props} {...dragSurfaceHandlers} onContextMenu={onContextMenu}>
         <DragIndicator />
         {children}
         {targets.map(([dragId, target]) => (

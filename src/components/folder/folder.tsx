@@ -23,11 +23,10 @@ import { transitionClassFor, regionOf } from "../../util/viewTransitionRegion";
 
 export type FolderType = "bookmark" | "window";
 
-export interface FolderProps
-  extends React.DetailedHTMLProps<
-    React.HTMLAttributes<HTMLDivElement>,
-    HTMLDivElement
-  > {
+export interface FolderProps extends React.DetailedHTMLProps<
+  React.HTMLAttributes<HTMLDivElement>,
+  HTMLDivElement
+> {
   id: DragId;
   type?: FolderType;
   isOpen?: boolean;

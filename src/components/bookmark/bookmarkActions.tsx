@@ -64,11 +64,7 @@ export const BookmarkActions: FC = () => {
           </button>
         </>
       )}
-      <button
-        className={actionButtonStyle}
-        type="button"
-        onClick={addFolder}
-      >
+      <button className={actionButtonStyle} type="button" onClick={addFolder}>
         Add Folder
         <RiFolderAddLine />
       </button>

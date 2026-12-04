@@ -13,8 +13,8 @@ export const useConditionalClassNames = (
             (typeof condition === "function" && condition())
               ? [...classNames, className]
               : classNames,
-          baseClassNames.filter((className) => className !== undefined)
+          baseClassNames.filter((className) => className !== undefined),
         )
         .join(" "),
-    [baseClassNames, conditions]
+    [baseClassNames, conditions],
   );

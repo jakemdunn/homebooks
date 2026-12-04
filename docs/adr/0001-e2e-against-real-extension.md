@@ -15,5 +15,6 @@ Drag and drop in Homebooks is native HTML5 DnD whose drops call `browser.bookmar
   - Clamps `create` indexes, because Chromium throws on an out-of-range index where Firefox appends.
 
   The shim is test infrastructure that ships: Chromium isn't a supported target yet (#36), and it's the reason drop indexes match Firefox in the e2e suite. The `chrome_settings_overrides` homepage key is Firefox-only, because Chromium rejects a relative homepage URL and refuses to load the extension.
+
 - Firefox drag and drop is verified by hand after each drag refactor. Firefox-only paths such as `text/x-moz-url` external drops are covered by unit tests of their parsing.
 - Pure logic (Drop Position calculation, drag state reducer, `DataTransfer` parsing) is unit-tested with Vitest, without mocking `browser`.

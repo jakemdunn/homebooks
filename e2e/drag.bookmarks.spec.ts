@@ -194,24 +194,21 @@ test.describe("at 1280×800, six columns", () => {
     await expect(homebooks.item("Folder A")).toContainText("1 Bookmark");
   });
 
-  test(
-    "an empty Folder can be dragged (#38)",
-    async ({ openHomebooks }) => {
-      const homebooks = await openHomebooks([
-        { title: "Folder A", children: [] },
-        ...bookmarks("B1", "B2"),
-      ]);
+  test("an empty Folder can be dragged (#38)", async ({ openHomebooks }) => {
+    const homebooks = await openHomebooks([
+      { title: "Folder A", children: [] },
+      ...bookmarks("B1", "B2"),
+    ]);
 
-      await drag(homebooks.item("Folder A"), {
-        onto: homebooks.item("B1"),
-        at: "right",
-      });
+    await drag(homebooks.item("Folder A"), {
+      onto: homebooks.item("B1"),
+      at: "right",
+    });
 
-      await expect
-        .poll(homebooks.bookmarkTree, { timeout: 2_000 })
-        .toEqual(["B1", { "Folder A": [] }, "B2"]);
-    },
-  );
+    await expect
+      .poll(homebooks.bookmarkTree, { timeout: 2_000 })
+      .toEqual(["B1", { "Folder A": [] }, "B2"]);
+  });
 });
 
 test.describe("at 900×800, three columns", () => {

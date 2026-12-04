@@ -34,7 +34,7 @@ interface FolderSelectProps {
 function ancestorFolderIdsToShowSelection(
   options: FolderOption[],
   targetId: string,
-  prefix: string[] = []
+  prefix: string[] = [],
 ): string[] | null {
   for (const opt of options) {
     if (opt.node.id === targetId) return prefix;
@@ -62,13 +62,13 @@ const FolderSelectOption: FC<FolderOption & FolderSelectProps> = ({
   const onDragStart = useSetDataTransfer(source, dragId);
   const isExpanded = useMemo(
     () => expanded.includes(node.id),
-    [expanded, node.id]
+    [expanded, node.id],
   );
   const expandClassNames = useConditionalClassNames(
     {
       expanded: () => isExpanded,
     },
-    optionExpandStyle
+    optionExpandStyle,
   );
   const optionClassNames = useConditionalClassNames(
     {
@@ -78,7 +78,7 @@ const FolderSelectOption: FC<FolderOption & FolderSelectProps> = ({
         typeof field.value === "string" &&
         nodeIds.has(field.value),
     },
-    optionGroupStyle
+    optionGroupStyle,
   );
   return (
     <div

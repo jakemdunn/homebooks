@@ -12,7 +12,11 @@ type FirefoxMove = {
  * out of range) to Chromium's (the slot before the node is removed, throwing
  * when out of range).
  */
-export const toChromiumMoveIndex = ({ index, from, to }: FirefoxMove): number => {
+export const toChromiumMoveIndex = ({
+  index,
+  from,
+  to,
+}: FirefoxMove): number => {
   const sameParent = from.parentId === to.parentId;
   const lastSlot = sameParent ? to.childCount - 1 : to.childCount;
   const finalIndex = Math.min(index, lastSlot);

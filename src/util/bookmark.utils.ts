@@ -1,7 +1,7 @@
 import browser from "webextension-polyfill";
 
 export const getAllBookmarksInNodes = (
-  nodes: browser.Bookmarks.BookmarkTreeNode[]
+  nodes: browser.Bookmarks.BookmarkTreeNode[],
 ): browser.Bookmarks.BookmarkTreeNode[] =>
   nodes.reduce<browser.Bookmarks.BookmarkTreeNode[]>(
     (allBookmarks, bookmark) => [
@@ -10,7 +10,7 @@ export const getAllBookmarksInNodes = (
         ? getAllBookmarksInNodes(bookmark.children)
         : [bookmark]),
     ],
-    []
+    [],
   ) ?? [];
 
 interface ParsedBookmark {
@@ -59,7 +59,7 @@ export const parseHtmlToBookmarks = (html: string): ParsedBookmark[] => {
 
 export const insertBookmarks = async (
   target: browser.Bookmarks.BookmarkTreeNode,
-  bookmarks: ParsedBookmark[]
+  bookmarks: ParsedBookmark[],
 ) => {
   for (const bookmark of bookmarks) {
     const newBookmark = await browser.bookmarks.create({
@@ -74,7 +74,7 @@ export const insertBookmarks = async (
 };
 
 export const insertBookMarksFromClipboard = async (
-  target: browser.Bookmarks.BookmarkTreeNode
+  target: browser.Bookmarks.BookmarkTreeNode,
 ) => {
   try {
     const contents = await navigator.clipboard.read();
@@ -104,7 +104,7 @@ export const insertBookMarksFromClipboard = async (
 };
 
 export const parseBookmarksToHtml = (
-  source: browser.Bookmarks.BookmarkTreeNode[]
+  source: browser.Bookmarks.BookmarkTreeNode[],
 ) => {
   const target = document.createElement("div");
 
@@ -119,7 +119,7 @@ export const parseBookmarksToHtml = (
 
   const crawlBookmarks = (
     current: Element,
-    nodes: browser.Bookmarks.BookmarkTreeNode[]
+    nodes: browser.Bookmarks.BookmarkTreeNode[],
   ) => {
     for (const node of nodes) {
       if (node.type === "folder" && node.children) {
@@ -146,7 +146,7 @@ export const parseBookmarksToHtml = (
 };
 
 export const parseBookmarksToPlainText = (
-  source: browser.Bookmarks.BookmarkTreeNode[]
+  source: browser.Bookmarks.BookmarkTreeNode[],
 ) => {
   let plainText = "";
   const crawlBookmarks = (nodes: browser.Bookmarks.BookmarkTreeNode[]) => {
@@ -164,7 +164,7 @@ export const parseBookmarksToPlainText = (
 };
 
 export const writeBookmarksToClipboard = async (
-  nodes: browser.Bookmarks.BookmarkTreeNode[]
+  nodes: browser.Bookmarks.BookmarkTreeNode[],
 ) => {
   const clipboardItem = new ClipboardItem({
     "text/plain": new Blob([parseBookmarksToPlainText(nodes)], {

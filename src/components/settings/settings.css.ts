@@ -26,10 +26,10 @@ export const headerStyle = style({
   overflow: "hidden",
   whiteSpace: "nowrap",
   viewTransitionName: "settings-header",
-  viewTransitionClass: "settings"
+  viewTransitionClass: "settings",
 });
 
-globalStyle('::view-transition-group(settings-header)', {
+globalStyle("::view-transition-group(settings-header)", {
   zIndex: 100,
 });
 
@@ -100,9 +100,12 @@ globalStyle(`${settingsPanelStyle}.open + *`, {
 globalStyle(`html.${SETTINGS_PANEL_VISIBLE}::view-transition-group(*)`, {
   opacity: 0.3,
 });
-globalStyle(`html.${SETTINGS_PANEL_VISIBLE}::view-transition-group(.settings)`, {
-  opacity: 1,
-});
+globalStyle(
+  `html.${SETTINGS_PANEL_VISIBLE}::view-transition-group(.settings)`,
+  {
+    opacity: 1,
+  },
+);
 globalStyle(`::view-transition-group(.settings)`, {
   zIndex: 500,
 });
