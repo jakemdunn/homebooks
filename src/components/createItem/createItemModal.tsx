@@ -1,22 +1,12 @@
-import { FC, useEffect } from "react";
-import { FloatingPortal } from "@floating-ui/react";
+import { FC } from "react";
 import { useModalsContext } from "../modals/modals.context";
 import { CreateItemForm, type CreateItemFormValues } from "./createItemForm";
-import { dialogStyle, overlayStyle, titleStyle } from "./createItemModal.css";
+import { ModalDialog } from "../modal/modalDialog";
 import { useI18n } from "../../util/i18n";
 
 export const CreateItemModal: FC = () => {
   const { closeCreateModal, createModal } = useModalsContext();
   const t = useI18n();
-
-  useEffect(() => {
-    if (!createModal) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCreateModal();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [closeCreateModal, createModal]);
 
   if (!createModal) return null;
 
@@ -28,32 +18,20 @@ export const CreateItemModal: FC = () => {
   };
 
   return (
-    <FloatingPortal>
-      <div
-        className={overlayStyle}
-        role="presentation"
-        onClick={closeCreateModal}
-      >
-        <div
-          className={dialogStyle}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="create-item-modal-title"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <h2 id="create-item-modal-title" className={titleStyle}>
-            {createModal.kind === "bookmark"
-              ? t("createItemModalTitleBookmark")
-              : t("createItemModalTitleFolder")}
-          </h2>
-          <CreateItemForm
-            initialValues={initialValues}
-            mode={createModal.kind}
-            onCancel={closeCreateModal}
-            onSuccess={closeCreateModal}
-          />
-        </div>
-      </div>
-    </FloatingPortal>
+    <ModalDialog
+      title={
+        createModal.kind === "bookmark"
+          ? t("createItemModalTitleBookmark")
+          : t("createItemModalTitleFolder")
+      }
+      onClose={closeCreateModal}
+    >
+      <CreateItemForm
+        initialValues={initialValues}
+        mode={createModal.kind}
+        onCancel={closeCreateModal}
+        onSuccess={closeCreateModal}
+      />
+    </ModalDialog>
   );
 };

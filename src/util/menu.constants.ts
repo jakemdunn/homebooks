@@ -6,11 +6,17 @@ type MenuIds = Record<string, string>;
 
 export type { CreateModalDefaults };
 
-export type MenuActionInfo = {
+/** What the Homepage lends a menu action to act on. */
+export type MenuCallbacks = {
+  setCurrentEdit: (node?: browser.Bookmarks.BookmarkTreeNode) => void;
+  openNewBookmarkModal: (defaults?: CreateModalDefaults) => void;
+  /** Deletes a Folder given with its children, asking first if it holds any. */
+  deleteFolder: (folder: browser.Bookmarks.BookmarkTreeNode) => void;
+};
+
+export type MenuActionInfo = MenuCallbacks & {
+  /** The Bookmark or Folder the menu is for. */
   bookmarkId?: string;
-  setCurrentEdit?: (node?: browser.Bookmarks.BookmarkTreeNode) => void;
-  openNewBookmarkModal?: (defaults?: CreateModalDefaults) => void;
-  openNewFolderModal?: (defaults?: CreateModalDefaults) => void;
 };
 
 export interface NormalMenuItem<T extends MenuIds = MenuIds> {

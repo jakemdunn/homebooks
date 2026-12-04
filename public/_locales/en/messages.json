@@ -87,6 +87,42 @@
     "message": "Delete Folder",
     "description": "Delete the folder and all child nodes."
   },
+  "deleteFolderConfirmTitle": {
+    "message": "Delete Folder?",
+    "description": "Heading of the dialog that confirms deleting a Folder that holds anything."
+  },
+  "deleteFolderConfirmMessage": {
+    "message": "Delete \"{{title}}\" and its {{contents}}?",
+    "description": "Confirmation text; keep {{title}} (the Folder's title) and {{contents}} (its counts, e.g. \"3 Bookmarks, 1 Folder\")."
+  },
+  "deleteFolderConfirmMessageNoCounts": {
+    "message": "Delete \"{{title}}\" and everything in it?",
+    "description": "Confirmation text for a Folder that holds only separators; keep {{title}}."
+  },
+  "deleteFolderConfirmDelete": {
+    "message": "Delete",
+    "description": "Button that deletes the Folder and its contents."
+  },
+  "deleteFolderConfirmCancel": {
+    "message": "Cancel",
+    "description": "Button that closes the dialog without deleting."
+  },
+  "countBookmarksOne": {
+    "message": "1 Bookmark",
+    "description": "A count of exactly one bookmark."
+  },
+  "countBookmarksMany": {
+    "message": "{{count}} Bookmarks",
+    "description": "A count of bookmarks other than one; keep {{count}}."
+  },
+  "countFoldersOne": {
+    "message": "1 Folder",
+    "description": "A count of exactly one folder."
+  },
+  "countFoldersMany": {
+    "message": "{{count}} Folders",
+    "description": "A count of folders other than one; keep {{count}}."
+  },
   "cutFolder": {
     "message": "Cut Folder",
     "description": "Remove the folder and its children and place it on the clipboard."

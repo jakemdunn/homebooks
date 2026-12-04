@@ -1,5 +1,5 @@
 import browser from "webextension-polyfill";
-import { MenuItems, NormalMenuItem } from "./menu.constants";
+import { MenuActionInfo, MenuItems } from "./menu.constants";
 import { i18n } from "./i18n";
 import {
   FaLock,
@@ -31,13 +31,18 @@ export const FOLDER_MENU_ACTIONS = {
 } as const;
 
 const nodesAction =
-  (withNodes: (nodes: browser.Bookmarks.BookmarkTreeNode[]) => void) =>
-  async (data: Parameters<NormalMenuItem["action"]>[0]) => {
+  (
+    withNodes: (
+      nodes: browser.Bookmarks.BookmarkTreeNode[],
+      data: MenuActionInfo,
+    ) => void,
+  ) =>
+  async (data: MenuActionInfo) => {
     if (!data.bookmarkId) return;
 
     const nodes = await browser.bookmarks.getSubTree(data.bookmarkId);
     if (!nodes) throw new Error(`Invalid node ID ${data.bookmarkId}`);
-    await withNodes(nodes);
+    await withNodes(nodes, data);
   };
 
 export const FolderMenu: MenuItems<typeof FOLDER_MENU_ACTIONS> = [
@@ -96,7 +101,7 @@ export const FolderMenu: MenuItems<typeof FOLDER_MENU_ACTIONS> = [
     icon: FaBookmark,
     action: async (data) => {
       if (!data.bookmarkId) return;
-      data.openNewBookmarkModal?.({ parentId: data.bookmarkId });
+      data.openNewBookmarkModal({ parentId: data.bookmarkId });
     },
   },
   {
@@ -108,7 +113,7 @@ export const FolderMenu: MenuItems<typeof FOLDER_MENU_ACTIONS> = [
       if (!data.bookmarkId) return;
       const nodes = await browser.bookmarks.getSubTree(data.bookmarkId);
       if (!nodes?.[0]) return;
-      data.setCurrentEdit?.(nodes[0]);
+      data.setCurrentEdit(nodes[0]);
     },
   },
   {
@@ -116,10 +121,8 @@ export const FolderMenu: MenuItems<typeof FOLDER_MENU_ACTIONS> = [
     title: i18n("deleteFolder"),
     type: "normal",
     icon: FaTrash,
-    action: nodesAction(async (nodes) => {
-      for (const node of nodes) {
-        browser.bookmarks.removeTree(node.id);
-      }
+    action: nodesAction(async (nodes, data) => {
+      for (const node of nodes) data.deleteFolder(node);
     }),
   },
   { type: "separator", id: "FOLDER-SEPARATOR-1" },

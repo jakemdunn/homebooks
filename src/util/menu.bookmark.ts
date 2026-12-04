@@ -128,7 +128,7 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     type: "normal",
     icon: FaEdit,
     action: bookmarkAction(async (bookmark, data) => {
-      data.setCurrentEdit?.(bookmark);
+      data.setCurrentEdit(bookmark);
     }),
   },
   {

@@ -19,6 +19,7 @@ import {
 import { useStorage, useStorageAnswered } from "../../util/useStorage";
 import equal from "fast-deep-equal";
 import { useRootFolder } from "../../util/rootFolder.context";
+import { findBookmarkNode } from "../../util/findBookmarkNode";
 import { startRegionTransition } from "../../util/viewTransitionRegion";
 import { getRootFolderSubTree } from "../../util/rootFolder.bookmarks";
 import {
@@ -35,19 +36,6 @@ function collectFolderIds(
     const nested = collectFolderIds(node.children);
     return [...folderId, ...nested];
   });
-}
-
-function findNodeById(
-  nodes: browser.Bookmarks.BookmarkTreeNode[] | undefined,
-  id: string,
-): browser.Bookmarks.BookmarkTreeNode | undefined {
-  if (!nodes?.length) return undefined;
-  for (const node of nodes) {
-    if (node.id === id) return node;
-    const nested = findNodeById(node.children, id);
-    if (nested) return nested;
-  }
-  return undefined;
 }
 
 export const BookmarkProvider: FC<PropsWithChildren> = (props) => {
@@ -161,7 +149,7 @@ export const BookmarkProvider: FC<PropsWithChildren> = (props) => {
 
   const currentEdit = useMemo(() => {
     if (editFocusId === undefined || bookmarks === undefined) return undefined;
-    return findNodeById(bookmarks, editFocusId);
+    return findBookmarkNode(bookmarks, editFocusId);
   }, [bookmarks, editFocusId]);
 
   const expandedSource = searchExpandedIds ?? expandedIds;

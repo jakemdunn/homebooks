@@ -4,7 +4,7 @@ import {
   CreateItemForm,
   type CreateItemFormValues,
 } from "../components/createItem/createItemForm";
-import { buttonPrimaryStyle } from "../components/createItem/createItemForm.css";
+import { buttonPrimaryStyle } from "../components/form/button.css";
 import { useRootFolder } from "../util/rootFolder.context";
 import { useI18n } from "../util/i18n";
 import { isExtensionOrBrowserInternalUrl } from "../util/restrictedTabUrl";

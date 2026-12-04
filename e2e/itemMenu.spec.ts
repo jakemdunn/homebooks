@@ -2,6 +2,7 @@ import {
   bookmarks,
   expect,
   expectRootFolder,
+  expectUnchanged,
   readClipboard,
   test,
   writeClipboardHtml,
@@ -39,7 +40,10 @@ test.describe("opening a Bookmark", () => {
   });
 });
 
-test.describe("deleting, with no confirmation (#41)", () => {
+test.describe("deleting", () => {
+  const confirmation = (homebooks: HomebooksPage) =>
+    homebooks.page.getByRole("dialog", { name: "Delete Folder?" });
+
   test("Delete Bookmark removes it", async ({ openHomebooks }) => {
     const homebooks = await openHomebooks(bookmarks("B1", "B2"));
 
@@ -48,15 +52,134 @@ test.describe("deleting, with no confirmation (#41)", () => {
     await expectRootFolder(homebooks, ["B2"]);
   });
 
-  test("Delete Folder removes it with its contents", async ({
+  test("Delete Folder removes an empty Folder without asking", async ({
+    openHomebooks,
+  }) => {
+    const homebooks = await openHomebooks([
+      { title: "Empty", children: [] },
+      ...bookmarks("B1"),
+    ]);
+
+    await homebooks.chooseItemMenuAction("Empty", "Delete Folder");
+
+    await expectRootFolder(homebooks, ["B1"]);
+  });
+
+  test("Delete Folder asks first, naming the Folder and what it holds", async ({
+    openHomebooks,
+  }) => {
+    const homebooks = await openHomebooks([
+      {
+        title: "Folder A",
+        children: [
+          ...bookmarks("Inner"),
+          { title: "Nested", children: bookmarks("Deep1", "Deep2") },
+        ],
+      },
+      ...bookmarks("B1"),
+    ]);
+
+    await homebooks.chooseItemMenuAction("Folder A", "Delete Folder");
+
+    await expect(confirmation(homebooks)).toContainText(
+      'Delete "Folder A" and its 3 Bookmarks, 1 Folder?',
+    );
+    await expectUnchanged(homebooks.bookmarkTree, [
+      { "Folder A": ["Inner", { Nested: ["Deep1", "Deep2"] }] },
+      "B1",
+    ]);
+  });
+
+  test("the confirmation starts on Cancel and counts one Bookmark in the singular", async ({
     openHomebooks,
   }) => {
     const homebooks = await openHomebooks([FOLDER_A, ...bookmarks("B1")]);
 
     await homebooks.chooseItemMenuAction("Folder A", "Delete Folder");
 
-    await expectRootFolder(homebooks, ["B1"]);
+    await expect(confirmation(homebooks)).toContainText(
+      'Delete "Folder A" and its 1 Bookmark?',
+    );
+    await expect(
+      confirmation(homebooks).getByRole("button", { name: "Cancel" }),
+    ).toBeFocused();
   });
+
+  test("the confirmation counts a change made elsewhere while it's open", async ({
+    openHomebooks,
+    serviceWorker,
+  }) => {
+    const homebooks = await openHomebooks([FOLDER_A, ...bookmarks("B1")]);
+    await homebooks.chooseItemMenuAction("Folder A", "Delete Folder");
+    await expect(confirmation(homebooks)).toBeVisible();
+
+    await serviceWorker.evaluate(
+      (parentId) =>
+        chrome.bookmarks.create({
+          parentId,
+          title: "Added",
+          url: "https://added.example/",
+        }),
+      homebooks.ids["Folder A"],
+    );
+
+    await expect(confirmation(homebooks)).toContainText(
+      'Delete "Folder A" and its 2 Bookmarks?',
+    );
+  });
+
+  test("the confirmation closes when the Folder is removed elsewhere", async ({
+    openHomebooks,
+    serviceWorker,
+  }) => {
+    const homebooks = await openHomebooks([FOLDER_A, ...bookmarks("B1")]);
+    await homebooks.chooseItemMenuAction("Folder A", "Delete Folder");
+    await expect(confirmation(homebooks)).toBeVisible();
+
+    await serviceWorker.evaluate(
+      (id) => chrome.bookmarks.removeTree(id),
+      homebooks.ids["Folder A"],
+    );
+
+    await expect(confirmation(homebooks)).toBeHidden();
+  });
+
+  test("confirming removes the Folder with its contents", async ({
+    openHomebooks,
+  }) => {
+    const homebooks = await openHomebooks([FOLDER_A, ...bookmarks("B1")]);
+
+    await homebooks.chooseItemMenuAction("Folder A", "Delete Folder");
+    await confirmation(homebooks)
+      .getByRole("button", { name: "Delete" })
+      .click();
+
+    await expectRootFolder(homebooks, ["B1"]);
+    await expect(confirmation(homebooks)).toBeHidden();
+  });
+
+  const dismissals = {
+    Cancel: (homebooks: HomebooksPage) =>
+      confirmation(homebooks).getByRole("button", { name: "Cancel" }).click(),
+    Escape: (homebooks: HomebooksPage) =>
+      homebooks.page.keyboard.press("Escape"),
+    "a click outside the dialog": (homebooks: HomebooksPage) =>
+      homebooks.page.mouse.click(5, 5),
+  };
+  for (const [dismissal, dismiss] of Object.entries(dismissals))
+    test(`${dismissal} keeps the Folder`, async ({ openHomebooks }) => {
+      const homebooks = await openHomebooks([FOLDER_A, ...bookmarks("B1")]);
+
+      await homebooks.chooseItemMenuAction("Folder A", "Delete Folder");
+      await expect(confirmation(homebooks)).toBeVisible();
+      await dismiss(homebooks);
+
+      await expect(confirmation(homebooks)).toBeHidden();
+      await expectUnchanged(homebooks.bookmarkTree, [
+        { "Folder A": ["Inner"] },
+        "B1",
+      ]);
+    });
 });
 
 test.describe("copying to the clipboard", () => {

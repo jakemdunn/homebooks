@@ -14,7 +14,7 @@ export const TabMenu: MenuItems<typeof TAB_MENU_ACTIONS> = [
     icon: FaBookmark,
     action: async (info, tab) => {
       if (!tab) return;
-      info.openNewBookmarkModal?.({
+      info.openNewBookmarkModal({
         title: tab.title ?? "",
         url: tab.url ?? "",
       });

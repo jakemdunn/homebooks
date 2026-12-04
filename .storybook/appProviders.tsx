@@ -3,9 +3,9 @@ import { StorageProvider } from "../src/util/storage.provider";
 import { RootFolderProvider } from "../src/util/rootFolder.provider";
 import { DragProvider } from "../src/components/drag/dragProvider";
 import { BookmarkProvider } from "../src/components/bookmark/bookmarkProvider";
+import { Modals } from "../src/components/modals/modals";
 import { ModalsProvider } from "../src/components/modals/modals.provider";
 import { FloatingMenuHandler } from "../src/components/floatingMenu/floatingMenu.handler";
-import { CreateItemModal } from "../src/components/createItem/createItemModal";
 
 /** The Homepage's providers, fed by the fake browser, around a story. */
 export const AppProviders: FC<PropsWithChildren> = ({ children }) => (
@@ -15,7 +15,7 @@ export const AppProviders: FC<PropsWithChildren> = ({ children }) => (
         <BookmarkProvider>
           <ModalsProvider>
             <FloatingMenuHandler>{children}</FloatingMenuHandler>
-            <CreateItemModal />
+            <Modals />
           </ModalsProvider>
         </BookmarkProvider>
       </DragProvider>

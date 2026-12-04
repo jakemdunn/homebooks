@@ -8,8 +8,8 @@ import { TabsProvider } from "../components/tabs/tabs";
 import { Settings } from "../components/settings/settings";
 import { FloatingMenuHandler } from "../components/floatingMenu/floatingMenu.handler";
 import { StorageProvider } from "../util/storage.provider";
+import { Modals } from "../components/modals/modals";
 import { ModalsProvider } from "../components/modals/modals.provider";
-import { CreateItemModal } from "../components/createItem/createItemModal";
 import { RootFolderProvider } from "../util/rootFolder.provider";
 
 export const Homepage: FC = () => {
@@ -27,7 +27,7 @@ export const Homepage: FC = () => {
                   </div>
                 </Settings>
               </FloatingMenuHandler>
-              <CreateItemModal />
+              <Modals />
             </ModalsProvider>
           </BookmarkProvider>
         </DragProvider>

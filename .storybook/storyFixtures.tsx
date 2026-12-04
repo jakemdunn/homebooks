@@ -75,3 +75,14 @@ export const OpenCreateModal: FC<{ kind: "bookmark" | "folder" }> = ({
   }, [kind, openNewBookmarkModal, openNewFolderModal]);
   return null;
 };
+
+/** The delete confirmation for the seeded Folder titled `title`. */
+export const OpenDeleteFolderModal: FC<{ title: string }> = ({ title }) => {
+  const { bookmarks } = useBookmarkContext();
+  const { deleteFolder } = useModalsContext();
+  const folder = findNode(bookmarks, (node) => node.title === title);
+  useEffect(() => {
+    if (folder) deleteFolder(folder);
+  }, [deleteFolder, folder]);
+  return null;
+};

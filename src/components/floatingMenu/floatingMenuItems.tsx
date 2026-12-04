@@ -1,5 +1,9 @@
 import { FC, useCallback, useEffect, useMemo, useState } from "react";
-import { MenuItems, NormalMenuItem } from "../../util/menu.constants";
+import {
+  MenuCallbacks,
+  MenuItems,
+  NormalMenuItem,
+} from "../../util/menu.constants";
 import { FloatingMenuItem, FloatingMenuSeparator } from "./floatingMenuItem";
 import { menuNote } from "./floatingMenu.css";
 import { DragId, DragType, useParseDragId } from "../drag/dragProvider.util";
@@ -14,13 +18,16 @@ import { useFloatingMenuContext } from "./floatingMenu.context";
 import { useBookmarkContext } from "../bookmark/bookmarkContext";
 import { useModalsContext } from "../modals/modals.context";
 
-type MenuActionProps = Parameters<NormalMenuItem["action"]>;
 interface FloatingMenuItemsProps {
   dragId: DragId;
 }
 export const FloatingMenuItems: FC<FloatingMenuItemsProps> = ({ dragId }) => {
   const { setCurrentEdit } = useBookmarkContext();
-  const { openNewBookmarkModal } = useModalsContext();
+  const { deleteFolder, openNewBookmarkModal } = useModalsContext();
+  const callbacks = useMemo<MenuCallbacks>(
+    () => ({ deleteFolder, openNewBookmarkModal, setCurrentEdit }),
+    [deleteFolder, openNewBookmarkModal, setCurrentEdit],
+  );
   const [type, id] = useParseDragId(dragId);
   const menusByType = useMemo<Record<DragType, MenuItems>>(
     () => ({
@@ -32,27 +39,25 @@ export const FloatingMenuItems: FC<FloatingMenuItemsProps> = ({ dragId }) => {
     [],
   );
   const items = menusByType[type];
-  const [menuActionProps, setMenuActionProps] = useState<MenuActionProps>([{}]);
+  // A Tab's menu acts on the Tab, read once the menu opens.
+  const [tab, setTab] = useState<browser.Tabs.Tab>();
   useEffect(() => {
-    (async () => {
-      if (type === "folder")
-        setMenuActionProps([
-          { bookmarkId: id, openNewBookmarkModal, setCurrentEdit },
-        ]);
-      if (type === "bookmark")
-        setMenuActionProps([{ bookmarkId: id, setCurrentEdit }]);
-      if (type === "tab")
-        setMenuActionProps([
-          { openNewBookmarkModal, setCurrentEdit },
-          await browser.tabs.get(parseInt(id)),
-        ]);
-    })();
-  }, [id, openNewBookmarkModal, type, setCurrentEdit]);
+    if (type !== "tab") return;
+    let current = true;
+    browser.tabs.get(parseInt(id)).then((read) => {
+      if (current) setTab(read);
+    });
+    return () => {
+      current = false;
+    };
+  }, [id, type]);
   const onClick = useCallback(
     (item: NormalMenuItem) => {
-      item.action(...menuActionProps);
+      const bookmarkId =
+        type === "folder" || type === "bookmark" ? id : undefined;
+      item.action({ ...callbacks, bookmarkId }, tab);
     },
-    [menuActionProps],
+    [callbacks, id, tab, type],
   );
   const [menuVisibility] = useExtensionStorage();
   const visibleItems = useMemo(
