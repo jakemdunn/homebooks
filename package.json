@@ -12,6 +12,7 @@
     "dev:firefox": "TARGET=firefox OUT_DIR=dist/firefox vite dev",
     "watch": "vite build --watch --mode development",
     "build": "tsc && vite build",
+    "install:firefox": "scripts/install-firefox-dev.sh",
     "lint": "eslint .",
     "test": "vitest run",
     "build:e2e": "TARGET=chrome OUT_DIR=dist-e2e vite build",

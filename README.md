@@ -19,6 +19,16 @@ Chrome runs Playwright's Chrome for Testing, since branded Google Chrome can't l
 CHROMIUM_BINARY=/path/to/chromium pnpm dev:chrome
 ```
 
+## Installing in Firefox Developer Edition
+
+```sh
+pnpm install:firefox
+```
+
+Builds Homebooks for Firefox in production mode, then installs it into Firefox Developer Edition's `dev-edition-default` profile. Firefox loads an unpacked add-on only at startup, so the script quits Developer Edition, replaces the add-on's files in the profile's `extensions/` folder and opens it again. Your session, Bookmarks and Homebooks settings carry over. Set `HOMEBOOKS_FIREFOX_PROFILE=/path/to/profile` to install into a different profile.
+
+The profile must accept unsigned add-ons: set `xpinstall.signatures.required` to `false` in `about:config`. Only Developer Edition and Nightly honour it.
+
 ## Styleguide
 
 [Storybook](https://storybook.js.org) shows the UI's components in their states, outside the extension:
