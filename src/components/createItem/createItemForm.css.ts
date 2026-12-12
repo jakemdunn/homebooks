@@ -33,15 +33,15 @@ export const inputStyle = style({
 
 export const fieldErrorStyle = style({
   fontSize: "0.8rem",
-  color: "#e57373",
+  color: globalTheme.colors.text.error,
 });
 
 export const globalErrorStyle = style({
   fontSize: "0.85rem",
-  color: "#e57373",
+  color: globalTheme.colors.text.error,
   margin: 0,
   padding: "0.5rem",
-  background: "color-mix(in srgb, #e57373 15%, transparent)",
+  background: `color-mix(in srgb, ${globalTheme.colors.text.error} 15%, transparent)`,
   borderRadius: 4,
 });
 

@@ -43,3 +43,17 @@ _Avoid_: Placement, side
 **Peek**:
 A collapsed Folder temporarily expanded because a Drag Source hovered "in" it, lasting until the drag ends.
 _Avoid_: Hover-expand, spring-load
+
+### Feedback
+
+**Toast**:
+A short message in the corner of the screen about something that just happened, which leaves on its own after a while or when the user dismisses it.
+_Avoid_: Notice, snackbar, popup
+
+**Tone**:
+What kind of news a Toast carries: error, warning, success, or info.
+_Avoid_: Type, variant, level
+
+**Error Toast**:
+A Toast telling the user that an action they took didn't happen. It stays until they dismiss it.
+_Avoid_: Error Notice, alert, popup error

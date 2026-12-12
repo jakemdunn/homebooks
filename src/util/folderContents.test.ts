@@ -47,8 +47,9 @@ describe("countFolderContents", () => {
 
 describe("describeFolderContents", () => {
   // Stands in for the i18n lookup: the key, with any count.
+  // Like messages.json: only the plural messages have a {{count}}.
   const t = (key: string, substitutions?: { count: string }) =>
-    substitutions ? `${key}:${substitutions.count}` : key;
+    key.endsWith("Many") ? `${key}:${substitutions?.count}` : key;
 
   it("uses the singular for one of each", () => {
     expect(describeFolderContents({ bookmarks: 1, folders: 1 }, t)).toBe(

@@ -1,12 +1,11 @@
-import browser from "webextension-polyfill";
+import browser, { type Bookmarks } from "webextension-polyfill";
+import type { ReportError } from "../toasts/toasts.context";
 
-/**
- * Removes a Folder and everything in it. A failure is only logged until
- * Homebooks can show errors (#9).
- */
-export const removeFolder = (id: string) =>
+/** Removes a Folder and everything in it, reporting a failure. */
+export const removeFolder = (
+  folder: Bookmarks.BookmarkTreeNode,
+  reportError: ReportError,
+) =>
   browser.bookmarks
-    .removeTree(id)
-    .catch((error: unknown) =>
-      console.error(`Couldn't delete Folder ${id}`, error),
-    );
+    .removeTree(folder.id)
+    .catch((error: unknown) => reportError(error, "errorDelete", folder));

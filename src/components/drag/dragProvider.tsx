@@ -22,6 +22,7 @@ import { getDropPosition } from "./dropPosition";
 import { dropIndicatorBounds } from "./dropIndicatorBounds";
 import { createDragStore, DragStore } from "./dragStore";
 import { DragId } from "./dragTypes";
+import { useReportError } from "../toasts/toasts.context";
 import {
   regionOf,
   startRegionTransition,
@@ -90,6 +91,7 @@ const dragTargetOf = (event: DragEvent<HTMLElement>) => {
 
 export const DragProvider: FC<PropsWithChildren> = ({ children }) => {
   const [store] = useState(createDragStore);
+  const reportError = useReportError();
   const sources = useRef<DataTransferSource[]>([]);
 
   useEffect(() => peekWhenResting(store), [store]);
@@ -134,13 +136,13 @@ export const DragProvider: FC<PropsWithChildren> = ({ children }) => {
 
         // TODO: Handle file drop for Toby Import
 
-        processDataTransfer(event, position).catch((error) =>
-          console.error("The drop failed.", error),
+        processDataTransfer(event, position).catch((error: unknown) =>
+          reportError(error, "errorDrop"),
         );
         event.preventDefault();
       },
     }),
-    [store],
+    [reportError, store],
   );
 
   const value = useMemo<DragContextValue>(

@@ -9,6 +9,7 @@ import {
 } from "../form/button.css";
 import { messageStyle } from "./deleteFolderModal.css";
 import { removeFolder } from "./removeFolder";
+import { useReportError } from "../toasts/toasts.context";
 import { useI18n } from "../../util/i18n";
 import { findBookmarkNode } from "../../util/findBookmarkNode";
 import {
@@ -26,6 +27,7 @@ export const DeleteFolderModal: FC = () => {
   const { closeDeleteFolderModal, folderToDeleteId } = useModalsContext();
   const { bookmarks } = useBookmarkContext();
   const t = useI18n();
+  const reportError = useReportError();
   const countText = useCallback<CountText>(
     (key, substitutions) =>
       substitutions ? String(t(key, substitutions)) : t(key),
@@ -43,7 +45,7 @@ export const DeleteFolderModal: FC = () => {
     countText,
   );
   const deleteFolder = async () => {
-    await removeFolder(folder.id);
+    await removeFolder(folder, reportError);
     closeDeleteFolderModal();
   };
 

@@ -1,4 +1,5 @@
 import type { Bookmarks } from "webextension-polyfill";
+import { pluralKey } from "./pluralKey";
 
 export type FolderContents = { bookmarks: number; folders: number };
 
@@ -39,7 +40,7 @@ const countLabel = (
   t: CountText,
 ) => {
   if (count === 0) return undefined;
-  return count === 1 ? t(one) : t(many, { count: String(count) });
+  return t(pluralKey(count, one, many), { count: String(count) });
 };
 
 /** "3 Bookmarks, 1 Folder", leaving out a kind there's none of. */

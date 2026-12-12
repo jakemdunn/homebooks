@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import {
   bookmarks,
+  errorToasts,
   expect,
   expectRootFolder,
   expectUnchanged,
@@ -150,4 +151,26 @@ test("importing a Toby export creates its lists as Folders", async ({
   expect(await homebooks.bookmarkUrl("Article")).toBe(
     "https://article.example/",
   );
+});
+
+test("importing a file that isn't a Toby export shows an Error Toast", async ({
+  openHomebooks,
+}) => {
+  const homebooks = await openHomebooks(bookmarks("B1"));
+  const page = homebooks.page;
+
+  await inSettings(page, async () => {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Import from Toby" }).click();
+    await (
+      await chooser
+    ).setFiles({
+      name: "not-toby.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("not JSON"),
+    });
+  });
+
+  await expect(errorToasts(page)).toHaveText(["Couldn't import from Toby."]);
+  await expectUnchanged(homebooks.bookmarkTree, ["B1"]);
 });

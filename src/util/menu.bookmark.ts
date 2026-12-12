@@ -1,6 +1,6 @@
 import browser from "webextension-polyfill";
-import { MenuItems, type MenuActionInfo } from "./menu.constants";
-import { i18n } from "./i18n";
+import { findMenuItem, MenuItems, type MenuActionInfo } from "./menu.constants";
+import { i18n, type I18nKeys } from "./i18n";
 import {
   FaLock,
   FaPlusCircle,
@@ -23,20 +23,33 @@ export const BOOKMARK_MENU_ACTIONS = {
   paste: "CONTEXT_MENU_BOOKMARK_PASTE",
 } as const;
 
+/**
+ * An action on the menu's Bookmark. A Bookmark that can't be found is
+ * reported, and so is a failure of the action as `failureMessage`.
+ */
 const bookmarkAction =
   (
     withBookmark: (
       bookmark: browser.Bookmarks.BookmarkTreeNode,
       data: MenuActionInfo,
     ) => void | Promise<void>,
+    failureMessage?: I18nKeys,
   ) =>
   async (data: MenuActionInfo) => {
     if (!data.bookmarkId) return;
 
-    const bookmark = (await browser.bookmarks.get(data.bookmarkId))[0];
-    if (!bookmark) throw new Error(`Invalid bookmark ID ${data.bookmarkId}`);
-    if (!bookmark.url) return;
-    await withBookmark(bookmark, data);
+    const bookmark = await findMenuItem(
+      data.bookmarkId,
+      (id) => browser.bookmarks.get(id),
+      data.reportError,
+    );
+    if (!bookmark?.url) return;
+    try {
+      await withBookmark(bookmark, data);
+    } catch (error) {
+      if (!failureMessage) throw error;
+      data.reportError(error, failureMessage, bookmark);
+    }
   };
 
 export const writeBookmarkToClipboard = async (
@@ -57,25 +70,21 @@ export const writeBookmarkToClipboard = async (
 export const getBookMarkFromClipboard = async (): Promise<
   browser.Bookmarks.CreateDetails | undefined
 > => {
-  try {
-    const contents = await navigator.clipboard.read({
-      unsanitized: ["text/html"],
-    });
+  const contents = await navigator.clipboard.read({
+    unsanitized: ["text/html"],
+  });
 
-    const item = contents.at(0);
-    if (item?.types.includes("text/html")) {
-      const html = await (await item.getType("text/html")).text();
-      const url = html.match(/<a.*?href="(.*?)"/i)?.[1];
-      const title = html.match(/<a.*?>(.*?)<\//i)?.[1];
-      if (url && title) {
-        return {
-          url,
-          title,
-        };
-      }
+  const item = contents.at(0);
+  if (item?.types.includes("text/html")) {
+    const html = await (await item.getType("text/html")).text();
+    const url = html.match(/<a.*?href="(.*?)"/i)?.[1];
+    const title = html.match(/<a.*?>(.*?)<\//i)?.[1];
+    if (url && title) {
+      return {
+        url,
+        title,
+      };
     }
-  } catch (error) {
-    console.error(error);
   }
 
   try {
@@ -98,9 +107,9 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     title: i18n("openInTab"),
     type: "normal",
     icon: FaPlusCircle,
-    action: bookmarkAction((bookmark) => {
-      browser.tabs.create({ url: bookmark.url, active: true });
-    }),
+    action: bookmarkAction(async (bookmark) => {
+      await browser.tabs.create({ url: bookmark.url, active: true });
+    }, "errorOpen"),
   },
 
   {
@@ -109,8 +118,8 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     type: "normal",
     icon: FaPlusSquare,
     action: bookmarkAction(async (bookmark) => {
-      browser.windows.create({ url: bookmark.url });
-    }),
+      await browser.windows.create({ url: bookmark.url });
+    }, "errorOpen"),
   },
   {
     id: BOOKMARK_MENU_ACTIONS.openInPrivateWindow,
@@ -118,8 +127,8 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     type: "normal",
     icon: FaLock,
     action: bookmarkAction(async (bookmark) => {
-      browser.windows.create({ url: bookmark.url, incognito: true });
-    }),
+      await browser.windows.create({ url: bookmark.url, incognito: true });
+    }, "errorOpen"),
   },
   { type: "separator", id: "BOOKMARK-SEPARATOR-0" },
   {
@@ -127,7 +136,7 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     title: i18n("editBookmark"),
     type: "normal",
     icon: FaEdit,
-    action: bookmarkAction(async (bookmark, data) => {
+    action: bookmarkAction((bookmark, data) => {
       data.setCurrentEdit(bookmark);
     }),
   },
@@ -137,8 +146,8 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     type: "normal",
     icon: FaTrash,
     action: bookmarkAction(async (bookmark) => {
-      browser.bookmarks.remove(bookmark.id);
-    }),
+      await browser.bookmarks.remove(bookmark.id);
+    }, "errorDelete"),
   },
   { type: "separator", id: "BOOKMARK-SEPARATOR-1" },
   {
@@ -148,8 +157,8 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     icon: FaCut,
     action: bookmarkAction(async (bookmark) => {
       await writeBookmarkToClipboard(bookmark);
-      browser.bookmarks.remove(bookmark.id);
-    }),
+      await browser.bookmarks.remove(bookmark.id);
+    }, "errorCut"),
   },
   {
     id: BOOKMARK_MENU_ACTIONS.copy,
@@ -158,7 +167,7 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     icon: FaCopy,
     action: bookmarkAction(async (bookmark) => {
       await writeBookmarkToClipboard(bookmark);
-    }),
+    }, "errorCopy"),
   },
   {
     id: BOOKMARK_MENU_ACTIONS.paste,
@@ -168,12 +177,12 @@ export const BookmarkMenu: MenuItems<typeof BOOKMARK_MENU_ACTIONS> = [
     action: bookmarkAction(async (bookmark) => {
       const newBookmark = await getBookMarkFromClipboard();
       if (newBookmark) {
-        browser.bookmarks.create({
+        await browser.bookmarks.create({
           ...newBookmark,
           parentId: bookmark.parentId,
           index: (bookmark.index ?? -1) + 1,
         });
       }
-    }),
+    }, "errorPasteNextTo"),
   },
 ];

@@ -226,5 +226,81 @@
   "tabsWindowNoValidTabs": {
     "message": "No valid tabs in this window.",
     "description": "Empty state when a browser window has no tabs with bookmarkable URLs."
+  },
+  "errorToastGeneric": {
+    "message": "Something went wrong.",
+    "description": "Error Toast for a failure no action reported itself."
+  },
+  "toastDismiss": {
+    "message": "Dismiss",
+    "description": "Accessible label for the × button that closes one Toast."
+  },
+  "toastDismissAll": {
+    "message": "Dismiss all",
+    "description": "Button that closes every Toast, shown and waiting."
+  },
+  "toastWaitingOne": {
+    "message": "+1 more",
+    "description": "Under the Toasts: one more is waiting to show."
+  },
+  "toastWaitingMany": {
+    "message": "+{{count}} more",
+    "description": "Under the Toasts: how many more are waiting to show; keep {{count}}."
+  },
+  "errorDelete": {
+    "message": "Couldn't delete \"{{title}}\".",
+    "description": "Error Toast when deleting a Bookmark or Folder fails; keep {{title}} (its title)."
+  },
+  "errorSave": {
+    "message": "Couldn't save \"{{title}}\".",
+    "description": "Error Toast when saving an edit on a tile fails; keep {{title}} (the saved title)."
+  },
+  "errorOpen": {
+    "message": "Couldn't open \"{{title}}\".",
+    "description": "Error Toast when opening a Bookmark or Folder's Bookmarks fails; keep {{title}}."
+  },
+  "errorCut": {
+    "message": "Couldn't cut \"{{title}}\".",
+    "description": "Error Toast when Cut fails; keep {{title}}."
+  },
+  "errorCopy": {
+    "message": "Couldn't copy \"{{title}}\".",
+    "description": "Error Toast when Copy fails; keep {{title}}."
+  },
+  "errorPasteInto": {
+    "message": "Couldn't paste into \"{{title}}\".",
+    "description": "Error Toast when pasting into a Folder fails; keep {{title}} (the Folder's title)."
+  },
+  "errorPasteNextTo": {
+    "message": "Couldn't paste next to \"{{title}}\".",
+    "description": "Error Toast when pasting after a Bookmark fails; keep {{title}} (the Bookmark's title)."
+  },
+  "toastsLabel": {
+    "message": "Notifications",
+    "description": "Accessible name of the region holding the Toasts."
+  },
+  "errorOpenSettings": {
+    "message": "Couldn't open Settings.",
+    "description": "Error Toast in the Popup when opening Settings in Homebooks fails."
+  },
+  "createFormSaveError": {
+    "message": "Couldn't save. Try again.",
+    "description": "Shown in the New folder/New bookmark form when saving fails; the form stays open."
+  },
+  "errorImportToby": {
+    "message": "Couldn't import from Toby.",
+    "description": "Error Toast when importing a Toby export fails, e.g. the file isn't one."
+  },
+  "errorDrop": {
+    "message": "Couldn't drop that here.",
+    "description": "Error Toast when a drop fails to move or add what was dropped."
+  },
+  "errorSwitchTab": {
+    "message": "Couldn't switch to \"{{title}}\".",
+    "description": "Error Toast when clicking a Tab fails to switch to it; keep {{title}} (the Tab's title)."
+  },
+  "errorItemGone": {
+    "message": "Couldn't find that item. It may have been deleted elsewhere.",
+    "description": "Error Toast when an Item Menu action can't find its Bookmark or Folder."
   }
 }

@@ -76,18 +76,14 @@ export const insertBookmarks = async (
 export const insertBookMarksFromClipboard = async (
   target: browser.Bookmarks.BookmarkTreeNode,
 ) => {
-  try {
-    const contents = await navigator.clipboard.read();
-    for (const item of contents) {
-      if (item?.types.includes("text/html")) {
-        const html = await (await item.getType("text/html")).text();
-        const bookmarks = parseHtmlToBookmarks(html);
-        insertBookmarks(target, bookmarks);
-        return;
-      }
+  const contents = await navigator.clipboard.read();
+  for (const item of contents) {
+    if (item?.types.includes("text/html")) {
+      const html = await (await item.getType("text/html")).text();
+      const bookmarks = parseHtmlToBookmarks(html);
+      await insertBookmarks(target, bookmarks);
+      return;
     }
-  } catch (error) {
-    console.error(error);
   }
 
   try {

@@ -20,6 +20,7 @@ import { bookmarksStyle } from "./bookmarks.css";
 import { BookmarkFolderEmptyState } from "./bookmarkFolderEmpty";
 import { SiteIcon } from "../siteIcon/siteIcon";
 import { useResettableState } from "../../util/useResettableState";
+import { useReportError } from "../toasts/toasts.context";
 
 function useDismissOnOutsideClick(
   ref: RefObject<HTMLElement | null>,
@@ -47,6 +48,22 @@ function useDismissOnOutsideClick(
  */
 const useDraft = (saved: string) => useResettableState(saved, saved);
 
+/**
+ * Saves changes to the node being edited, reporting a failure under its
+ * saved title.
+ */
+function useSaveEdit(node: browser.Bookmarks.BookmarkTreeNode) {
+  const reportError = useReportError();
+  return useCallback(
+    (changes: browser.Bookmarks.UpdateChangesType) => {
+      browser.bookmarks
+        .update(node.id, changes)
+        .catch((error: unknown) => reportError(error, "errorSave", node));
+    },
+    [node, reportError],
+  );
+}
+
 /** `text` trimmed, if it's a valid URL. */
 const validUrl = (text: string) => {
   const trimmed = text.trim();
@@ -65,12 +82,13 @@ const BookmarkFolderEditing: FC<{
     [node.children],
   );
   const [title, setTitle] = useDraft(node.title);
+  const save = useSaveEdit(node);
 
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const saveTitle = useCallback(() => {
-    void browser.bookmarks.update(node.id, { title: title.trim() });
-  }, [node.id, title]);
+    save({ title: title.trim() });
+  }, [save, title]);
 
   const dismiss = useCallback(() => {
     saveTitle();
@@ -120,27 +138,25 @@ const BookmarkItemEditing: FC<{
   const { setCurrentEdit } = useBookmarkContext();
   const [title, setTitle] = useDraft(node.title);
   const [url, setUrl] = useDraft(node.url ?? "");
+  const save = useSaveEdit(node);
 
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const saveTitle = useCallback(() => {
-    void browser.bookmarks.update(node.id, { title: title.trim() });
-  }, [node.id, title]);
+    save({ title: title.trim() });
+  }, [save, title]);
 
   // An invalid URL keeps the saved one.
   const saveUrl = useCallback(() => {
     const valid = validUrl(url);
-    if (valid) void browser.bookmarks.update(node.id, { url: valid });
-  }, [node.id, url]);
+    if (valid) save({ url: valid });
+  }, [save, url]);
 
   const dismiss = useCallback(() => {
     const valid = validUrl(url);
-    void browser.bookmarks.update(
-      node.id,
-      valid ? { title: title.trim(), url: valid } : { title: title.trim() },
-    );
+    save(valid ? { title: title.trim(), url: valid } : { title: title.trim() });
     setCurrentEdit(undefined);
-  }, [node.id, setCurrentEdit, title, url]);
+  }, [save, setCurrentEdit, title, url]);
 
   useDismissOnOutsideClick(wrapRef, true, dismiss);
 
