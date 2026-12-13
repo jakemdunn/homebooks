@@ -7,6 +7,7 @@ import {
 } from "./modals.context";
 import { useRootFolder } from "../../util/rootFolder.context";
 import { removeFolder } from "../deleteFolder/removeFolder";
+import { useReportError } from "../toasts/toasts.context";
 import type { Bookmarks } from "webextension-polyfill";
 
 function mergeBookmarkDefaults(
@@ -59,11 +60,15 @@ export const ModalsProvider: FC<PropsWithChildren> = ({ children }) => {
   }, []);
 
   const [folderToDeleteId, setFolderToDeleteId] = useState<string | null>(null);
-  const deleteFolder = useCallback((folder: Bookmarks.BookmarkTreeNode) => {
-    // An empty Folder goes at once: a misclick loses at most that Folder.
-    if (folder.children?.length) setFolderToDeleteId(folder.id);
-    else void removeFolder(folder.id);
-  }, []);
+  const reportError = useReportError();
+  const deleteFolder = useCallback(
+    (folder: Bookmarks.BookmarkTreeNode) => {
+      // An empty Folder goes at once: a misclick loses at most that Folder.
+      if (folder.children?.length) setFolderToDeleteId(folder.id);
+      else void removeFolder(folder, reportError);
+    },
+    [reportError],
+  );
   const closeDeleteFolderModal = useCallback(() => {
     setFolderToDeleteId(null);
   }, []);

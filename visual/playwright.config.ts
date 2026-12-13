@@ -4,7 +4,8 @@ import { BROWSER_PORT } from "./browserContainer";
 const STORYBOOK_PORT = 6007;
 
 // Screenshots every story in the built Storybook (`pnpm build:storybook`
-// → dist-storybook) and compares them with the committed references.
+// → dist-storybook) and compares them with the committed references, and
+// runs the specs that drive a story, such as the Toasts' timing.
 //
 // The tests run here, but the browser runs in Playwright's Linux Docker
 // image (see browserContainer.ts), so screenshots don't depend on this

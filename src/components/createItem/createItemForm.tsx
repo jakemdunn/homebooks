@@ -62,6 +62,9 @@ function folderSchema(t: ReturnType<typeof useI18n>) {
   });
 }
 
+/** Formik status after the browser refused to create the item. */
+const SAVE_FAILED = "saveFailed";
+
 export const CreateItemForm: FC<CreateItemFormProps> = ({
   initialValues,
   mode,
@@ -76,8 +79,9 @@ export const CreateItemForm: FC<CreateItemFormProps> = ({
 
   const onSubmit = async (
     values: CreateItemFormValues,
-    { setSubmitting }: FormikHelpers<CreateItemFormValues>,
+    { setStatus, setSubmitting }: FormikHelpers<CreateItemFormValues>,
   ) => {
+    setStatus(undefined);
     try {
       if (mode === "bookmark") {
         await browser.bookmarks.create({
@@ -94,6 +98,10 @@ export const CreateItemForm: FC<CreateItemFormProps> = ({
         });
       }
       onSuccess();
+    } catch (error) {
+      // The form stays open, so what was typed isn't lost.
+      console.error(error);
+      setStatus(SAVE_FAILED);
     } finally {
       setSubmitting(false);
     }
@@ -108,11 +116,15 @@ export const CreateItemForm: FC<CreateItemFormProps> = ({
       enableReinitialize
       onSubmit={onSubmit}
     >
-      {({ isSubmitting, submitCount, errors }) => (
+      {({ isSubmitting, submitCount, errors, status }) => (
         <Form className={formStyle} noValidate>
           {submitCount > 0 && Object.keys(errors).length > 0 ? (
             <p className={globalErrorStyle} role="alert">
               {t("createFormGlobalError")}
+            </p>
+          ) : status === SAVE_FAILED ? (
+            <p className={globalErrorStyle} role="alert">
+              {t("createFormSaveError")}
             </p>
           ) : null}
 

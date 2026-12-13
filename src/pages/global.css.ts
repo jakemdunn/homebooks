@@ -142,6 +142,11 @@ export const globalTheme = createGlobalTheme(":root", {
       inverse: palette.rich_black.DEFAULT,
       action: palette.rufous.DEFAULT,
       highContrast: palette.vanilla[900],
+      // Tone colours, each over 5:1 on background.level1.
+      error: "#e57373",
+      warning: "#ffb74d",
+      success: "#81c784",
+      info: "#64b5f6",
     },
   },
 });

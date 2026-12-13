@@ -1,8 +1,24 @@
 import { Fragment, ReactNode, useCallback } from "react";
 import * as i18nMessages from "../../public/_locales/en/messages.json";
 
-type I18nKeys = keyof typeof i18nMessages;
+export type I18nKeys = keyof typeof i18nMessages;
 export const i18n = (key: I18nKeys) => browser.i18n.getMessage(key);
+
+/** `message` with its `{{name}}` tokens filled in; unknown ones stay. */
+const fillTemplate = (
+  message: string,
+  substitutions: Record<string, string | number>,
+) =>
+  message.replace(/{{(.*?)}}/g, (match, name: string) => {
+    const value = substitutions[name.trim()];
+    return value !== undefined ? String(value) : match;
+  });
+
+/** A message as plain text, with its `{{name}}` tokens filled in. */
+export const i18nText = (
+  key: I18nKeys,
+  substitutions: Record<string, string> = {},
+) => fillTemplate(i18n(key), substitutions);
 
 function interleaveI18nTemplate(
   message: string,
@@ -11,12 +27,11 @@ function interleaveI18nTemplate(
   const usesNonString = Object.values(substitutions).some(
     (v) => typeof v !== "string" && typeof v !== "number",
   );
-  if (!usesNonString) {
-    return message.replace(/{{(.*?)}}/g, (match, name: string) => {
-      const v = substitutions[name.trim()];
-      return v !== undefined ? String(v) : match;
-    });
-  }
+  if (!usesNonString)
+    return fillTemplate(
+      message,
+      substitutions as Record<string, string | number>,
+    );
 
   const nodes: ReactNode[] = [];
   const re = /{{(.*?)}}/g;

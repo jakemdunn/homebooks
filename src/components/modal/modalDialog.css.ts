@@ -1,10 +1,13 @@
 import { style } from "@vanilla-extract/css";
 import { fonts, globalTheme } from "../../pages/global.css";
 
+/** Modals sit above everything on the page but Error Toasts. */
+export const MODAL_Z_INDEX = 10000;
+
 export const overlayStyle = style({
   position: "fixed",
   inset: 0,
-  zIndex: 10000,
+  zIndex: MODAL_Z_INDEX,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

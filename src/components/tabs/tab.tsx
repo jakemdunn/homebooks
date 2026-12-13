@@ -2,6 +2,7 @@ import { IconImage } from "../siteIcon/siteIcon";
 import { FC, useCallback, useMemo } from "react";
 import browser from "webextension-polyfill";
 import { Item } from "../item/item";
+import { useReportError } from "../toasts/toasts.context";
 import {
   DataTransferSource,
   DragId,
@@ -23,14 +24,13 @@ export const Tab: FC<{ value: browser.Tabs.Tab }> = ({ value }) => {
   );
   const onDragStart = useSetDataTransfer(source, dragId);
 
+  const reportError = useReportError();
   const onClick = useCallback(() => {
-    browser.tabs.update(value.id!, {
-      active: true,
-    });
-    browser.windows.update(value.windowId!, {
-      focused: true,
-    });
-  }, [value.id, value.windowId]);
+    Promise.all([
+      browser.tabs.update(value.id!, { active: true }),
+      browser.windows.update(value.windowId!, { focused: true }),
+    ]).catch((error: unknown) => reportError(error, "errorSwitchTab", value));
+  }, [reportError, value]);
 
   if (!value.id || !value.windowId) return null;
 

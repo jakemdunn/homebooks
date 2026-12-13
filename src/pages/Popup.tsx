@@ -7,6 +7,7 @@ import {
 import { buttonPrimaryStyle } from "../components/form/button.css";
 import { useRootFolder } from "../util/rootFolder.context";
 import { useI18n } from "../util/i18n";
+import { useReportError } from "../components/toasts/toasts.context";
 import { isExtensionOrBrowserInternalUrl } from "../util/restrictedTabUrl";
 import { openHomeBooksWithSettingsPanel } from "../util/openHomeBooksAndSettings";
 import {
@@ -48,14 +49,16 @@ const Popup: FC = () => {
     };
   }, []);
 
+  const reportError = useReportError();
   const onOpenSettings = useCallback(async () => {
     try {
       await openHomeBooksWithSettingsPanel();
-    } catch (e) {
-      console.error(e);
+      window.close();
+    } catch (error) {
+      // Stays open, so the Error Toast can show.
+      reportError(error, "errorOpenSettings");
     }
-    window.close();
-  }, []);
+  }, [reportError]);
 
   if (tabDefaults === null || rootFolder === undefined) {
     return (

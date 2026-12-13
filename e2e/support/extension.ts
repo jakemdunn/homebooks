@@ -175,3 +175,4 @@ export { bookmarks, ROOT_FOLDER_TITLE, urlFor, type SeedNode } from "./seed";
 export { tabUrl } from "./tabs";
 export { readClipboard, writeClipboardHtml } from "./clipboard";
 export { expectRootFolder, expectUnchanged } from "./assertions";
+export { errorToasts, failBrowserCall } from "./failures";

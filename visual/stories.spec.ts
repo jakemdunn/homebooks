@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-type IndexEntry = { id: string; title: string; name: string; type: string };
+type IndexEntry = {
+  id: string;
+  title: string;
+  name: string;
+  type: string;
+  tags?: string[];
+};
 
 const index = JSON.parse(
   readFileSync(
@@ -10,8 +16,9 @@ const index = JSON.parse(
   ),
 ) as { entries: Record<string, IndexEntry> };
 
+// A story tagged "no-screenshot" is judged by hand, e.g. for its motion.
 const stories = Object.values(index.entries).filter(
-  ({ type }) => type === "story",
+  ({ type, tags }) => type === "story" && !tags?.includes("no-screenshot"),
 );
 
 /**

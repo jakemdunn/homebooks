@@ -14,6 +14,7 @@ import {
 import { useConditionalClassNames } from "../../util/useConditionalClassNames";
 import { Field, Form, Formik, useFormikContext } from "formik";
 import { useI18n } from "../../util/i18n";
+import { useReportError } from "../toasts/toasts.context";
 import { FileInput } from "../form/fileInput/fileInput";
 import { FolderSelect } from "../form/folder/folderSelect";
 import {
@@ -68,6 +69,7 @@ export const Settings: FC<PropsWithChildren> = ({ children }) => {
   );
 
   const tobyImport = useTobyImport();
+  const reportError = useReportError();
   const selectFile = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
@@ -78,10 +80,10 @@ export const Settings: FC<PropsWithChildren> = ({ children }) => {
         );
         await tobyImport.importToby(imports);
       } catch (error) {
-        console.error(error);
+        reportError(error, "errorImportToby");
       }
     },
-    [tobyImport],
+    [reportError, tobyImport],
   );
   const { closed: contentSkipped, onTransitionEnd: onPanelTransitionEnd } =
     usePanelClosed(!!open);

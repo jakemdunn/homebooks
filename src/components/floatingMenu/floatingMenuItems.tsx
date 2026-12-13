@@ -17,6 +17,7 @@ import { SETTINGS_PANEL_VISIBLE } from "../settings/settings.util";
 import { useFloatingMenuContext } from "./floatingMenu.context";
 import { useBookmarkContext } from "../bookmark/bookmarkContext";
 import { useModalsContext } from "../modals/modals.context";
+import { useReportError } from "../toasts/toasts.context";
 
 interface FloatingMenuItemsProps {
   dragId: DragId;
@@ -24,9 +25,10 @@ interface FloatingMenuItemsProps {
 export const FloatingMenuItems: FC<FloatingMenuItemsProps> = ({ dragId }) => {
   const { setCurrentEdit } = useBookmarkContext();
   const { deleteFolder, openNewBookmarkModal } = useModalsContext();
+  const reportError = useReportError();
   const callbacks = useMemo<MenuCallbacks>(
-    () => ({ deleteFolder, openNewBookmarkModal, setCurrentEdit }),
-    [deleteFolder, openNewBookmarkModal, setCurrentEdit],
+    () => ({ deleteFolder, openNewBookmarkModal, reportError, setCurrentEdit }),
+    [deleteFolder, openNewBookmarkModal, reportError, setCurrentEdit],
   );
   const [type, id] = useParseDragId(dragId);
   const menusByType = useMemo<Record<DragType, MenuItems>>(
