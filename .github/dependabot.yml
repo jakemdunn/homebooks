@@ -13,3 +13,8 @@ updates:
     # skip this by design and are reviewed by hand.
     cooldown:
       default-days: 7 # every update type: major, minor and patch
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7.0, so lint crashes
+      # on it. Support lands in 7.1: drop this once that's out.
+      - dependency-name: "typescript"
+        versions: ["7.0.x"]
